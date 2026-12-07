@@ -1,4 +1,4 @@
-# MK2 single-arm (jearm) ACTIVATE P2 / WAIT_RESOURCES waypoint.
+# MK2 single-arm (jearm) ACTIVATE P2 waypoint.
 joint_states:
   joint1: 0.1005
   joint2: -1.5002

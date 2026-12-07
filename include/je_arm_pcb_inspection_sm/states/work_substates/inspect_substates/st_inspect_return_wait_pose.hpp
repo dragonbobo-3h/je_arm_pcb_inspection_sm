@@ -41,7 +41,7 @@ struct StInspectReturnWaitPose : smacc2::SmaccState<StInspectReturnWaitPose, StI
   {
     configure_orthogonal<OrBothArms, CbMoveModeKnownState>(
       "je_arm_pcb_inspection_sm",
-      "dual_pick_p2.yaml");
+      "dual_pick_p3.yaml");
   }
 
   void onEntry()
@@ -55,7 +55,7 @@ struct StInspectReturnWaitPose : smacc2::SmaccState<StInspectReturnWaitPose, StI
       std::string(sm_data::kWorkSubstateInspect));
     RCLCPP_INFO(
       getLogger(),
-      "WORK::INSPECT::RETURN_WAIT_POSE - moving both arms back to dual_pick_p2 before waiting for place result");
+      "WORK::INSPECT::RETURN_WAIT_POSE - moving both arms back to dual_pick_p3 before waiting for place result");
   }
 };
 

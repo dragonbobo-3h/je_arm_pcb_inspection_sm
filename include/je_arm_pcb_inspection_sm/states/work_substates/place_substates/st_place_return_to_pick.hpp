@@ -38,7 +38,7 @@ struct StPlaceReturnToPick : smacc2::SmaccState<StPlaceReturnToPick, StPlace>
   static void staticConfigure()
   {
     configure_orthogonal<OrArm, CbMoveModeKnownState>(
-      "je_arm_pcb_inspection_sm", "dual_pick_p2.yaml");
+      "je_arm_pcb_inspection_sm", "dual_pick_p3.yaml");
   }
 
   void onEntry()
@@ -58,7 +58,7 @@ struct StPlaceReturnToPick : smacc2::SmaccState<StPlaceReturnToPick, StPlace>
       std::string(sm_data::kWorkDelayNextSubstateId), std::string(sm_data::kWorkSubstatePlace));
     RCLCPP_INFO(
       log_utils::bizLogger(),
-      "LOOP RETURN_TO_PICK - keeping gripper closed, moving via pick_p2 to saved pickup pose");
+      "LOOP RETURN_TO_PICK - keeping gripper closed, moving via pick_p3 to saved pickup pose");
   }
 };
 

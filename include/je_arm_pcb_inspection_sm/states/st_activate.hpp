@@ -21,11 +21,12 @@ struct StPause;
 struct StActivateResumeRouter;
 struct StActivateP1;
 struct StActivateP2;
+struct StActivateP3;
 
 // ---- Composite parent: StActivate ------------------------------------------
-// Sequences P1 -> (StDelay) -> P2 -> (StDelay) -> StWaitResources.
+// Sequences P1 -> (StDelay) -> P2 -> (StDelay) -> P3 -> (StDelay) -> StWaitResources.
 //
-// Pause safety: P1/P2 do NOT handle EvPauseRequested. Pressing 'p' during
+// Pause safety: P1/P2/P3 do NOT handle EvPauseRequested. Pressing 'p' during
 // motion is silently ignored (event bubbles to SM root unhandled). Pause only
 // takes effect when sitting in the intermediate StDelay between waypoints —
 // exactly mirroring the pregrasp P1/P2/P3 pattern.
@@ -66,6 +67,7 @@ struct StActivateResumeRouter : smacc2::SmaccState<StActivateResumeRouter, StAct
   typedef boost::mpl::list<
     smacc2::Transition<EvActivateResumeToP1, StActivateP1>,
     smacc2::Transition<EvActivateResumeToP2, StActivateP2>,
+    smacc2::Transition<EvActivateResumeToP3, StActivateP3>,
     smacc2::Transition<EvCanWork, StWaitResources>
   > reactions;
 
@@ -84,9 +86,13 @@ struct StActivateResumeRouter : smacc2::SmaccState<StActivateResumeRouter, StAct
     {
       this->template postEvent<EvActivateResumeToP2>();
     }
+    else if (substate == sm_data::kActivateSubstateP3)
+    {
+      this->template postEvent<EvActivateResumeToP3>();
+    }
     else if (substate == sm_data::kActivateSubstateDone)
     {
-      // P2 already completed — skip straight to WaitResources.
+      // P3 already completed — skip straight to WaitResources.
       this->template postEvent<EvCanWork>();
     }
     else
@@ -127,7 +133,7 @@ struct StActivateP1 : smacc2::SmaccState<StActivateP1, StActivate>
   }
 };
 
-// ---- P2: final approach waypoint -------------------------------------------
+// ---- P2: second approach waypoint ------------------------------------------
 struct StActivateP2 : smacc2::SmaccState<StActivateP2, StActivate>
 {
   using SmaccState::SmaccState;
@@ -146,14 +152,44 @@ struct StActivateP2 : smacc2::SmaccState<StActivateP2, StActivate>
 
   void onEntry()
   {
-    // Mark current sub-state; delay will mark activate as done -> EvCanWork.
+    // Mark current sub-state; delay will advance pointer to P3.
     this->setGlobalSMData(
       std::string(sm_data::kActivateResumeSubstateId),
       std::string(sm_data::kActivateSubstateP2));
     this->setGlobalSMData(
       std::string(sm_data::kActivateDelayNextSubstateId),
-      std::string(sm_data::kActivateSubstateDone));
+      std::string(sm_data::kActivateSubstateP3));
     RCLCPP_INFO(getLogger(), "ACTIVATE::P2 - moving to waypoint 2 (both arms)");
+  }
+};
+
+// ---- P3: final approach / WAIT_RESOURCES waypoint --------------------------
+struct StActivateP3 : smacc2::SmaccState<StActivateP3, StActivate>
+{
+  using SmaccState::SmaccState;
+
+  typedef boost::mpl::list<
+    smacc2::Transition<smacc2::EvCbSuccess<CbMoveModeKnownState, OrBothArms>, StDelay>,
+    smacc2::Transition<smacc2::EvCbFailure<CbMoveModeKnownState, OrBothArms>, StPause>
+  > reactions;
+
+  static void staticConfigure()
+  {
+    configure_orthogonal<OrBothArms, CbMoveModeKnownState>(
+      "je_arm_pcb_inspection_sm",
+      "dual_pick_p3.yaml");
+  }
+
+  void onEntry()
+  {
+    // Mark current sub-state; delay will mark activate as done -> EvCanWork.
+    this->setGlobalSMData(
+      std::string(sm_data::kActivateResumeSubstateId),
+      std::string(sm_data::kActivateSubstateP3));
+    this->setGlobalSMData(
+      std::string(sm_data::kActivateDelayNextSubstateId),
+      std::string(sm_data::kActivateSubstateDone));
+    RCLCPP_INFO(getLogger(), "ACTIVATE::P3 - moving to waypoint 3 / WAIT_RESOURCES (both arms)");
   }
 };
 

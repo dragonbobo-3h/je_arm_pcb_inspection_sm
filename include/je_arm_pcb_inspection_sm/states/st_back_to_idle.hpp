@@ -18,6 +18,7 @@ struct StIdle;
 struct StPause;
 
 struct StBackToIdleResumeRouter;
+struct StBackToIdleP3;
 struct StBackToIdleP2;
 struct StBackToIdleP1;
 
@@ -36,7 +37,7 @@ struct StBackToIdle : smacc2::SmaccState<StBackToIdle, SmJeArmPcbInspection, StB
     this->requiresComponent(flow_);
     flow_->setResumeTarget(sm_data::kBackToIdleState);
 
-    // Fresh entry: reset sub-state pointer to P2.
+    // Fresh entry: reset sub-state pointer to P3 (P3 -> P2 -> P1 -> home).
     // Resume from pause: preserve the saved sub-state.
     bool resumeFromPause = false;
     this->getGlobalSMData(std::string(sm_data::kBackToIdleResumeFromPause), resumeFromPause);
@@ -45,12 +46,12 @@ struct StBackToIdle : smacc2::SmaccState<StBackToIdle, SmJeArmPcbInspection, StB
     {
       this->setGlobalSMData(
         std::string(sm_data::kBackToIdleResumeSubstateId),
-        std::string(sm_data::kBackToIdleSubstateP2));
+        std::string(sm_data::kBackToIdleSubstateP3));
     }
 
     RCLCPP_INFO(
       log_utils::bizLogger(),
-      "[%s] ENTER BACK_TO_IDLE (reverse activate)",
+      "[%s] ENTER BACK_TO_IDLE (reverse activate: P3 -> P2 -> P1 -> home)",
       log_utils::bjtNowString().c_str());
   }
 
@@ -64,6 +65,7 @@ struct StBackToIdleResumeRouter : smacc2::SmaccState<StBackToIdleResumeRouter, S
   using SmaccState::SmaccState;
 
   typedef boost::mpl::list<
+    smacc2::Transition<EvBackToIdleResumeToP3, StBackToIdleP3>,
     smacc2::Transition<EvBackToIdleResumeToP2, StBackToIdleP2>,
     smacc2::Transition<EvBackToIdleResumeToP1, StBackToIdleP1>,
     smacc2::Transition<EvBackToIdleDone, StIdle>
@@ -71,7 +73,7 @@ struct StBackToIdleResumeRouter : smacc2::SmaccState<StBackToIdleResumeRouter, S
 
   void onEntry()
   {
-    std::string substate = sm_data::kBackToIdleSubstateP2;
+    std::string substate = sm_data::kBackToIdleSubstateP3;
     this->getGlobalSMData(std::string(sm_data::kBackToIdleResumeSubstateId), substate);
 
     RCLCPP_INFO(
@@ -80,7 +82,11 @@ struct StBackToIdleResumeRouter : smacc2::SmaccState<StBackToIdleResumeRouter, S
       log_utils::bjtNowString().c_str(),
       substate.c_str());
 
-    if (substate == sm_data::kBackToIdleSubstateP1)
+    if (substate == sm_data::kBackToIdleSubstateP2)
+    {
+      this->template postEvent<EvBackToIdleResumeToP2>();
+    }
+    else if (substate == sm_data::kBackToIdleSubstateP1)
     {
       this->template postEvent<EvBackToIdleResumeToP1>();
     }
@@ -90,8 +96,34 @@ struct StBackToIdleResumeRouter : smacc2::SmaccState<StBackToIdleResumeRouter, S
     }
     else
     {
-      this->template postEvent<EvBackToIdleResumeToP2>();
+      this->template postEvent<EvBackToIdleResumeToP3>();
     }
+  }
+};
+
+// ---- P3: move from activate P3 (WAIT_RESOURCES) to activate P2 pose --------
+struct StBackToIdleP3 : smacc2::SmaccState<StBackToIdleP3, StBackToIdle>
+{
+  using SmaccState::SmaccState;
+
+  typedef boost::mpl::list<
+    smacc2::Transition<smacc2::EvCbSuccess<CbMoveModeKnownState, OrBothArms>, StBackToIdleP2>,
+    smacc2::Transition<smacc2::EvCbFailure<CbMoveModeKnownState, OrBothArms>, StPause>>
+    reactions;
+
+  static void staticConfigure()
+  {
+    configure_orthogonal<OrBothArms, CbMoveModeKnownState>(
+      "je_arm_pcb_inspection_sm",
+      "dual_pick_p2.yaml");
+  }
+
+  void onEntry()
+  {
+    this->setGlobalSMData(
+      std::string(sm_data::kBackToIdleResumeSubstateId),
+      std::string(sm_data::kBackToIdleSubstateP3));
+    RCLCPP_INFO(getLogger(), "BACK_TO_IDLE::P3 - moving to activate P2 pose (both arms)");
   }
 };
 

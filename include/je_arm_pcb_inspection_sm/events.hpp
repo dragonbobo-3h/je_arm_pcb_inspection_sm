@@ -53,6 +53,7 @@ struct EvResumeToActivate : sc::event<EvResumeToActivate> {};
 struct EvResumeToBackToIdle : sc::event<EvResumeToBackToIdle> {};
 
 // BACK_TO_IDLE 内部恢复路由事件
+struct EvBackToIdleResumeToP3 : sc::event<EvBackToIdleResumeToP3> {};
 struct EvBackToIdleResumeToP2 : sc::event<EvBackToIdleResumeToP2> {};
 struct EvBackToIdleResumeToP1 : sc::event<EvBackToIdleResumeToP1> {};
 struct EvBackToIdleDone : sc::event<EvBackToIdleDone> {};
@@ -60,6 +61,7 @@ struct EvBackToIdleDone : sc::event<EvBackToIdleDone> {};
 // ACTIVATE 内部恢复路由事件
 struct EvActivateResumeToP1 : sc::event<EvActivateResumeToP1> {};
 struct EvActivateResumeToP2 : sc::event<EvActivateResumeToP2> {};
+struct EvActivateResumeToP3 : sc::event<EvActivateResumeToP3> {};
 
 // WORK 主干阶段事件
 struct EvPickDone : sc::event<EvPickDone> {};

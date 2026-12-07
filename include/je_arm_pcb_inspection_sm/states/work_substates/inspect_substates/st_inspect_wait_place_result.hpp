@@ -44,7 +44,7 @@ struct StInspectWaitPlaceResult : smacc2::SmaccState<StInspectWaitPlaceResult, S
     this->setGlobalSMData(std::string(sm_data::kResumeStateId), std::string(sm_data::kWaitResourcesState));
     RCLCPP_INFO(
       getLogger(),
-      "WORK::INSPECT::WAIT_PLACE_RESULT - both arms parked at dual_pick_p2, entering WAIT_RESOURCES until place target is ready");
+      "WORK::INSPECT::WAIT_PLACE_RESULT - both arms parked at dual_pick_p3, entering WAIT_RESOURCES until place target is ready");
     this->template postEvent<EvResumeToWaitResources>();
   }
 };

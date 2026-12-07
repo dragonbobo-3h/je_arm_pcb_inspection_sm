@@ -22,7 +22,7 @@ struct StWaitResources;
 struct StDelay;
 struct StPause;
 
-/// BACK 状态：回到 WAIT_RESOURCES 的起始位姿（Activate P2）
+/// BACK 状态：回到 WAIT_RESOURCES 的起始位姿（Activate P3）
 struct StBack : smacc2::SmaccState<StBack, SmJeArmPcbInspection>
 {
   using SmaccState::SmaccState;
@@ -47,7 +47,7 @@ struct StBack : smacc2::SmaccState<StBack, SmJeArmPcbInspection>
     {
       this->configure<OrArm, CbMoveModeKnownState>(
         "je_arm_pcb_inspection_sm",
-        "dual_pick_p2.yaml");
+        "dual_pick_p3.yaml");
     }
   }
 
@@ -60,7 +60,7 @@ struct StBack : smacc2::SmaccState<StBack, SmJeArmPcbInspection>
     flow_->setResumeTarget(sm_data::kBackState);
     RCLCPP_INFO(
       log_utils::bizLogger(),
-      "[%s] ENTER BACK - moving to WAIT_RESOURCES start pose (pick_p2), motion=%s",
+      "[%s] ENTER BACK - moving to WAIT_RESOURCES start pose (pick_p3), motion=%s",
       log_utils::bjtNowString().c_str(),
       linearReturn_ ? "Cartesian linear" : "joint-space");
 

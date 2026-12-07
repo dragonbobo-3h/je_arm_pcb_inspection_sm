@@ -44,7 +44,7 @@ public:
         node->get_parameter_or("joint_states_dir", jointStatesDir, jointStatesDir);
       }
       const auto path = ament_index_cpp::get_package_share_directory("je_arm_pcb_inspection_sm") +
-        "/" + jointStatesDir + "/dual_pick_p2.yaml";
+        "/" + jointStatesDir + "/dual_pick_p3.yaml";
       const auto config = YAML::LoadFile(path);
       const auto joints = config["joint_states"];
       // Only use the controlled planning group's joints, just as the existing
@@ -53,12 +53,12 @@ public:
       {
         if (!joints[name])
         {
-          throw std::runtime_error("missing pick_p2 joint: " + name);
+          throw std::runtime_error("missing pick_p3 joint: " + name);
         }
         const double value = joints[name].as<double>();
         if (!std::isfinite(value))
         {
-          throw std::runtime_error("non-finite pick_p2 joint: " + name);
+          throw std::runtime_error("non-finite pick_p3 joint: " + name);
         }
         targetState.setVariablePosition(name, value);
       }
